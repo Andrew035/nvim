@@ -1,6 +1,6 @@
 return {
 	{
-		enabled = true,
+		enabled = false,
 		"folke/tokyonight.nvim",
 		lazy = false,
 		priority = 1000,
@@ -23,7 +23,11 @@ return {
 		priority = 1000,
 		config = function()
 			require("catppuccin").setup({
-				transparent_background = false,
+				transparent_background = true,
+				integrations = {
+					treesitter = true,
+					treesitter_context = true,
+				},
 			})
 			vim.cmd.colorscheme("catppuccin")
 		end,
@@ -53,7 +57,7 @@ return {
 		end,
 	},
 	{
-		enabled = false,
+		enabled = true,
 		"rose-pine/neovim",
 		lazy = false,
 		priority = 1000,
@@ -82,7 +86,7 @@ return {
 		priority = 1000,
 		config = function()
 			require("onedarkpro").setup({})
-			vim.cmd.colorscheme("vaporwave")
+			vim.cmd.colorscheme("onedark")
 		end,
 	},
 	{
@@ -95,6 +99,17 @@ return {
 				transparent = true,
 			})
 			vim.cmd.colorscheme("sora")
+		end,
+	},
+	{
+		enabled = false,
+		"zenbones-theme/zenbones.nvim",
+		dependencies = "rktjmp/lush.nvim",
+		lazy = false,
+		priority = 1000,
+		config = function()
+			vim.g.tokyobones_transparent_background = true
+			vim.cmd.colorscheme("tokyobones")
 		end,
 	},
 }

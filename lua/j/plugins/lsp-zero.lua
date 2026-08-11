@@ -18,6 +18,20 @@ return {
 		end,
 	},
 
+	{
+		"windwp/nvim-ts-autotag",
+		ft = {
+			"javascript",
+			"javascriptreact",
+			"typescript",
+			"typescriptreact",
+			"html",
+		},
+		config = function()
+			require("nvim-ts-autotag").setup()
+		end,
+	},
+
 	-- Autocompletion
 	{
 		"hrsh7th/nvim-cmp",
@@ -129,8 +143,8 @@ return {
 						local lua_opts = lsp_zero.nvim_lua_ls()
 						require("lspconfig").lua_ls.setup(lua_opts)
 					end,
-					tsserver = function()
-						require("lspconfig").tsserver.setup({
+					ts_ls = function()
+						require("lspconfig").ts_ls.setup({
 							on_attach = function(client, bufnr)
 								-- Add any specific settings for tsserver here
 								lsp_zero.default_keymaps({ buffer = bufnr })

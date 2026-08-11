@@ -28,10 +28,12 @@ opt.relativenumber = true
 opt.number = true
 
 -- tabs & indentation
-opt.tabstop = 4 -- 4 spaces for tabs (prettier default)
-opt.shiftwidth = 4 -- 2 spaces for indent width
+opt.tabstop = 2 -- 2 spaces for tabs (prettier default)
+opt.shiftwidth = 2 -- 2 spaces for indent width
 opt.expandtab = true -- expand tab to spaces
 opt.autoindent = true -- copy indent from current line when starting new one
+opt.smartindent = true
+opt.cindent = true
 
 opt.wrap = false
 
@@ -63,7 +65,7 @@ opt.swapfile = false
 
 opt.showtabline = 0
 
-opt.hlsearch = false
+opt.hlsearch = true
 opt.incsearch = true
 
 opt.fillchars:append({ eob = " " })
@@ -127,3 +129,5 @@ vim.lsp.config("lua_ls", {
 		},
 	},
 })
+
+vim.g.python3_host_prog = "/Users/andrewvelasquez/.pyenv/versions/neovim/bin/python"

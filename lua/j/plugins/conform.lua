@@ -8,10 +8,10 @@ return {
 			-- ruff_format perfectly replaces black for code styling
 			-- ruff_organize_imports perfectly replaces isort
 			python = { "ruff_fix", "ruff_organize_imports", "ruff_format" },
-			html = { "prettier" },
-			typescript = { "prettier" },
-			javascript = { "prettier" },
-			css = { "prettier" },
+			html = { "prettierd" },
+			typescript = { "prettierd" },
+			javascript = { "prettierd" },
+			css = { "prettierd" },
 			c = { "clang-format" },
 			cpp = { "clang-format" },
 			sql = { "pgformatter" },
