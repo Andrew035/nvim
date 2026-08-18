@@ -54,6 +54,16 @@ return {
 			red = "#eb6f92", -- Love
 		}
 
+		local everforest_dark_medium_colors = {
+			bg = "NONE",
+			fg = "#d3c6aa",
+			green = "#a7c080",
+			blue = "#7fbbb3",
+			inactive = "#7a8478",
+			purple = "#d699b6",
+			red = "#e67e80",
+		}
+
 		-- 2. Create the custom themes mapped to those colors
 		local tokyo_tmux_theme = {
 			normal = {
@@ -195,9 +205,37 @@ return {
 			},
 		}
 
+		local everforest_tmux_theme = {
+			normal = {
+				a = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.green, gui = "bold" },
+				b = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.blue, gui = "bold" },
+				c = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.fg },
+			},
+			insert = {
+				a = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.blue, gui = "bold" },
+				b = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.blue, gui = "bold" },
+				c = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.fg },
+			},
+			visual = {
+				a = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.purple, gui = "bold" },
+				b = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.blue, gui = "bold" },
+				c = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.fg },
+			},
+			replace = {
+				a = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.red, gui = "bold" },
+				b = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.blue, gui = "bold" },
+				c = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.fg },
+			},
+			inactive = {
+				a = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.inactive },
+				b = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.inactive },
+				c = { bg = everforest_dark_medium_colors.bg, fg = everforest_dark_medium_colors.inactive },
+			},
+		}
+
 		-- 3. Set Active Theme here for easy switching
-		local active_colors = rose_pine_moon_colors
-		local active_theme = rose_pine_moon_tmux_theme
+		local active_colors = everforest_dark_medium_colors
+		local active_theme = everforest_tmux_theme
 
 		vim.api.nvim_set_hl(0, "StatusLine", { bg = "NONE" })
 		vim.api.nvim_set_hl(0, "StatusLineNC", { bg = "NONE" })

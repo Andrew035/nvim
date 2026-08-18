@@ -57,7 +57,7 @@ return {
 		end,
 	},
 	{
-		enabled = true,
+		enabled = false,
 		"rose-pine/neovim",
 		lazy = false,
 		priority = 1000,
@@ -70,12 +70,23 @@ return {
 		end,
 	},
 	{
-		enabled = false,
+		enabled = true,
 		"neanias/everforest-nvim",
 		lazy = false,
 		priority = 1000,
 		config = function()
-			require("everforest").setup({})
+			require("everforest").setup({
+				background = "medium",
+				transparent_background_level = 2,
+				italics = true,
+				disable_italic_comments = false,
+				sign_column_background = "none",
+				ui_contrast = "low",
+				dim_inactive_windows = false,
+				diagnostic_text_highlighter = true,
+				diagnostic_virtual_text = "coloured",
+				spell_foreground = false,
+			})
 			vim.cmd.colorscheme("everforest")
 		end,
 	},
