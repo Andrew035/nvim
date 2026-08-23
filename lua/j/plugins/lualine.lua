@@ -64,6 +64,16 @@ return {
 			red = "#e67e80",
 		}
 
+		local mellifluous_colors = {
+			bg = "NONE",
+			fg = "#e1e4ea",
+			green = "#dfc184", -- Soft gold for Normal mode
+			blue = "#c7a58c", -- Warm amber/mauve for Insert mode / active
+			inactive = "#6b7080",
+			purple = "#c4b1d4", -- Muted mauve for Visual mode
+			red = "#d28f98", -- Soft rose for Replace mode
+		}
+
 		-- 2. Create the custom themes mapped to those colors
 		local tokyo_tmux_theme = {
 			normal = {
@@ -233,9 +243,37 @@ return {
 			},
 		}
 
+		local mellifluous_tmux_theme = {
+			normal = {
+				a = { bg = mellifluous_colors.bg, fg = mellifluous_colors.green, gui = "bold" },
+				b = { bg = mellifluous_colors.bg, fg = mellifluous_colors.blue, gui = "bold" },
+				c = { bg = mellifluous_colors.bg, fg = mellifluous_colors.fg },
+			},
+			insert = {
+				a = { bg = mellifluous_colors.bg, fg = mellifluous_colors.blue, gui = "bold" },
+				b = { bg = mellifluous_colors.bg, fg = mellifluous_colors.blue, gui = "bold" },
+				c = { bg = mellifluous_colors.bg, fg = mellifluous_colors.fg },
+			},
+			visual = {
+				a = { bg = mellifluous_colors.bg, fg = mellifluous_colors.purple, gui = "bold" },
+				b = { bg = mellifluous_colors.bg, fg = mellifluous_colors.blue, gui = "bold" },
+				c = { bg = mellifluous_colors.bg, fg = mellifluous_colors.fg },
+			},
+			replace = {
+				a = { bg = mellifluous_colors.bg, fg = mellifluous_colors.red, gui = "bold" },
+				b = { bg = mellifluous_colors.bg, fg = mellifluous_colors.blue, gui = "bold" },
+				c = { bg = mellifluous_colors.bg, fg = mellifluous_colors.fg },
+			},
+			inactive = {
+				a = { bg = mellifluous_colors.bg, fg = mellifluous_colors.inactive },
+				b = { bg = mellifluous_colors.bg, fg = mellifluous_colors.inactive },
+				c = { bg = mellifluous_colors.bg, fg = mellifluous_colors.inactive },
+			},
+		}
+
 		-- 3. Set Active Theme here for easy switching
-		local active_colors = everforest_dark_medium_colors
-		local active_theme = everforest_tmux_theme
+		local active_colors = mellifluous_colors
+		local active_theme = mellifluous_tmux_theme
 
 		vim.api.nvim_set_hl(0, "StatusLine", { bg = "NONE" })
 		vim.api.nvim_set_hl(0, "StatusLineNC", { bg = "NONE" })

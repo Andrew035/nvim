@@ -70,14 +70,14 @@ return {
 		end,
 	},
 	{
-		enabled = true,
+		enabled = false,
 		"neanias/everforest-nvim",
 		lazy = false,
 		priority = 1000,
 		config = function()
 			require("everforest").setup({
 				background = "medium",
-				transparent_background_level = 2,
+				transparent_background_level = 0,
 				italics = true,
 				disable_italic_comments = false,
 				sign_column_background = "none",
@@ -113,14 +113,13 @@ return {
 		end,
 	},
 	{
-		enabled = false,
-		"zenbones-theme/zenbones.nvim",
-		dependencies = "rktjmp/lush.nvim",
+		enabled = true,
+		"ramojus/mellifluous.nvim",
 		lazy = false,
 		priority = 1000,
 		config = function()
-			vim.g.tokyobones_transparent_background = true
-			vim.cmd.colorscheme("tokyobones")
+			require("mellifluous").setup({})
+			vim.cmd.colorscheme("mellifluous")
 		end,
 	},
 }

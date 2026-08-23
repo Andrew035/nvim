@@ -5,7 +5,6 @@ return {
 	opts = function()
 		local hi = require("mini.hipatterns")
 		return {
-			-- custom LazyVim option to enable the tailwind integration
 			tailwind = {
 				enabled = true,
 				ft = {
@@ -22,8 +21,6 @@ return {
 					"typescriptreact",
 					"vue",
 				},
-				-- full: the whole css class will be highlighted
-				-- compact: only the color will be highlighted
 				style = "full",
 			},
 			highlighters = {
@@ -31,15 +28,13 @@ return {
 				shorthand = {
 					pattern = "()#%x%x%x()%f[^%x%w]",
 					group = function(_, _, data)
-						---@type string
 						local match = data.full_match
 						if match == "#add" then
 							return
 						end
 						local r, g, b = match:sub(2, 2), match:sub(3, 3), match:sub(4, 4)
 						local hex_color = "#" .. r .. r .. g .. g .. b .. b
-
-						return MiniHipatterns.compute_hex_color_group(hex_color, "bg")
+						return hi.compute_hex_color_group(hex_color, "bg")
 					end,
 					extmark_opts = { priority = 2000 },
 				},
@@ -47,11 +42,23 @@ return {
 		}
 	end,
 	config = function(_, opts)
+		-- 1. Define the highlight cache that was missing
+		local hl_cache = {}
+
+		-- 2. Define the Tailwind color palette that was missing.
+		-- Note: You will need to populate this with the full Tailwind palette
+		-- for all colors to work. Here are a few examples to get it running:
+		local tailwind_colors = {
+			slate = { [100] = "f1f5f9", [500] = "64748b", [900] = "0f172a", [950] = "020617" },
+			red = { [100] = "fee2e2", [500] = "ef4444", [900] = "7f1d1d", [950] = "450a0a" },
+			blue = { [100] = "dbeafe", [500] = "3b82f6", [900] = "1e3a8a", [950] = "172554" },
+		}
+
 		if type(opts.tailwind) == "table" and opts.tailwind.enabled then
 			-- reset hl groups when colorscheme changes
 			vim.api.nvim_create_autocmd("ColorScheme", {
 				callback = function()
-					M.hl = {}
+					hl_cache = {}
 				end,
 			})
 			opts.highlighters.tailwind = {
@@ -66,18 +73,22 @@ return {
 					end
 				end,
 				group = function(_, _, m)
-					---@type string
 					local match = m.full_match
-					---@type string, number
 					local color, shade = match:match("[%w-]+%-([a-z%-]+)%-(%d+)")
 					shade = tonumber(shade)
-					local bg = vim.tbl_get(M.colors, color, shade)
+
+					-- Fetch from our local color palette instead of 'M.colors'
+					local bg = vim.tbl_get(tailwind_colors, color, shade)
 					if bg then
 						local hl = "MiniHipatternsTailwind" .. color .. shade
-						if not M.hl[hl] then
-							M.hl[hl] = true
+
+						-- Check our local cache instead of 'M.hl'
+						if not hl_cache[hl] then
+							hl_cache[hl] = true
 							local bg_shade = shade == 500 and 950 or shade < 500 and 900 or 100
-							local fg = vim.tbl_get(M.colors, color, bg_shade)
+							-- Fallback to white/black if the fg shade isn't in our partial table
+							local fg = vim.tbl_get(tailwind_colors, color, bg_shade)
+								or (shade < 500 and "000000" or "ffffff")
 							vim.api.nvim_set_hl(0, hl, { bg = "#" .. bg, fg = "#" .. fg })
 						end
 						return hl
