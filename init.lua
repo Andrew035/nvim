@@ -1,4 +1,9 @@
+vim.loader.enable()
 vim.g.mapleader = " "
+
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_node_provider = 0
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
@@ -15,8 +20,24 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup("j.plugins", {
 	change_detection = {
-		enabled = true,
+		enabled = false,
 		notify = false,
+	},
+	performance = {
+		rtp = {
+			disabled_plugins = {
+				"gzip",
+				"tarPlugin",
+				"zipPlugin",
+				"tohtml",
+				"tutor",
+				"rplugin",
+				"matchit",
+				"matchparen",
+				"netrwPlugin",
+				"spellfile",
+			},
+		},
 	},
 })
 
@@ -32,8 +53,6 @@ opt.tabstop = 2 -- 2 spaces for tabs (prettier default)
 opt.shiftwidth = 2 -- 2 spaces for indent width
 opt.expandtab = true -- expand tab to spaces
 opt.autoindent = true -- copy indent from current line when starting new one
-opt.smartindent = true
-opt.cindent = true
 
 opt.wrap = false
 
@@ -70,6 +89,12 @@ opt.incsearch = true
 
 opt.fillchars:append({ eob = " " })
 
+opt.updatetime = 200
+opt.redrawtime = 1500
+opt.scrolloff = 8
+opt.undofile = true
+opt.completeopt = "menu,menuone,noinsert,noselect"
+
 -- for markdown
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "markdown",
@@ -81,10 +106,10 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- nvim-tree binds
-vim.api.nvim_set_keymap("n", "<C-h>", "<C-w>h", { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<C-j>", "<C-w>j", { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<C-k>", "<C-w>k", { noremap = true, silent = true })
-vim.api.nvim_set_keymap("n", "<C-l>", "<C-w>l", { noremap = true, silent = true })
+-- vim.api.nvim_set_keymap("n", "<C-h>", "<C-w>h", { noremap = true, silent = true })
+-- vim.api.nvim_set_keymap("n", "<C-j>", "<C-w>j", { noremap = true, silent = true })
+-- vim.api.nvim_set_keymap("n", "<C-k>", "<C-w>k", { noremap = true, silent = true })
+-- vim.api.nvim_set_keymap("n", "<C-l>", "<C-w>l", { noremap = true, silent = true })
 
 local keymap = vim.keymap -- for conciseness
 local opts = { noremap = true, silent = true }

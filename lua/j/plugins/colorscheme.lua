@@ -96,12 +96,17 @@ return {
 		lazy = false,
 		priority = 1000,
 		config = function()
-			require("onedarkpro").setup({})
+			require("onedarkpro").setup({
+				options = {
+					transparency = true,
+					lualine_transparency = true,
+				},
+			})
 			vim.cmd.colorscheme("onedark")
 		end,
 	},
 	{
-		enabled = false,
+		enabled = true,
 		"Aejkatappaja/sora",
 		lazy = false,
 		priority = 1000,
@@ -113,13 +118,43 @@ return {
 		end,
 	},
 	{
-		enabled = true,
+		enabled = false,
 		"ramojus/mellifluous.nvim",
 		lazy = false,
 		priority = 1000,
 		config = function()
 			require("mellifluous").setup({})
 			vim.cmd.colorscheme("mellifluous")
+		end,
+	},
+	{
+		enabled = false,
+		"olivercederborg/poimandres.nvim",
+		lazy = false,
+		priority = 1000,
+		config = function()
+			require("poimandres").setup({
+				disable_background = true,
+				disable_float_background = false,
+			})
+			vim.cmd.colorscheme("poimandres")
+		end,
+	},
+	{
+		enabled = false,
+		"EdenEast/nightfox.nvim",
+		lazy = false,
+		priority = 1000,
+		config = function()
+			require("nightfox").setup({
+				options = {
+					transparent = true,
+					styles = {
+						comments = "italic",
+					},
+				},
+			})
+			vim.cmd.colorscheme("duskfox")
 		end,
 	},
 }

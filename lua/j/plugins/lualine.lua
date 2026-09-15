@@ -74,6 +74,36 @@ return {
 			red = "#d28f98", -- Soft rose for Replace mode
 		}
 
+		local poimandres_colors = {
+			bg = "NONE",
+			fg = "#A6ACCD", -- Primary text / gray
+			green = "#5DE4C7", -- Bright mint
+			blue = "#89DDFF", -- Sky blue
+			inactive = "#767C9D", -- Muted gray-blue
+			purple = "#FCC5E9", -- Pink accent
+			red = "#D0679D", -- Hot red / magenta
+		}
+
+		local duskfox_colors = {
+			bg = "NONE",
+			fg = "#e0def4", -- fg1
+			green = "#a3be8c",
+			blue = "#569fba",
+			inactive = "#63577d", -- comment
+			purple = "#c4a7e7", -- magenta
+			red = "#eb6f92",
+		}
+
+		local sora_colors = {
+			bg = "NONE",
+			fg = "#c8d0e0", -- Foreground
+			green = "#90c8a0", -- Sage (Tmux session / Normal)
+			blue = "#80c8e0", -- Cyan (Tmux active / Insert)
+			inactive = "#8898b8", -- Steel (Muted inactive / Location)
+			purple = "#b0a0d8", -- Purple (Visual)
+			red = "#d0909c", -- Rose (Replace)
+		}
+
 		-- 2. Create the custom themes mapped to those colors
 		local tokyo_tmux_theme = {
 			normal = {
@@ -271,9 +301,93 @@ return {
 			},
 		}
 
+		local poimandres_tmux_theme = {
+			normal = {
+				a = { bg = poimandres_colors.bg, fg = poimandres_colors.green, gui = "bold" },
+				b = { bg = poimandres_colors.bg, fg = poimandres_colors.blue, gui = "bold" },
+				c = { bg = poimandres_colors.bg, fg = poimandres_colors.fg },
+			},
+			insert = {
+				a = { bg = poimandres_colors.bg, fg = poimandres_colors.blue, gui = "bold" },
+				b = { bg = poimandres_colors.bg, fg = poimandres_colors.blue, gui = "bold" },
+				c = { bg = poimandres_colors.bg, fg = poimandres_colors.fg },
+			},
+			visual = {
+				a = { bg = poimandres_colors.bg, fg = poimandres_colors.purple, gui = "bold" },
+				b = { bg = poimandres_colors.bg, fg = poimandres_colors.blue, gui = "bold" },
+				c = { bg = poimandres_colors.bg, fg = poimandres_colors.fg },
+			},
+			replace = {
+				a = { bg = poimandres_colors.bg, fg = poimandres_colors.red, gui = "bold" },
+				b = { bg = poimandres_colors.bg, fg = poimandres_colors.blue, gui = "bold" },
+				c = { bg = poimandres_colors.bg, fg = poimandres_colors.fg },
+			},
+			inactive = {
+				a = { bg = poimandres_colors.bg, fg = poimandres_colors.inactive },
+				b = { bg = poimandres_colors.bg, fg = poimandres_colors.inactive },
+				c = { bg = poimandres_colors.bg, fg = poimandres_colors.inactive },
+			},
+		}
+
+		local duskfox_tmux_theme = {
+			normal = {
+				a = { bg = duskfox_colors.bg, fg = duskfox_colors.green, gui = "bold" },
+				b = { bg = duskfox_colors.bg, fg = duskfox_colors.blue, gui = "bold" },
+				c = { bg = duskfox_colors.bg, fg = duskfox_colors.fg },
+			},
+			insert = {
+				a = { bg = duskfox_colors.bg, fg = duskfox_colors.blue, gui = "bold" },
+				b = { bg = duskfox_colors.bg, fg = duskfox_colors.blue, gui = "bold" },
+				c = { bg = duskfox_colors.bg, fg = duskfox_colors.fg },
+			},
+			visual = {
+				a = { bg = duskfox_colors.bg, fg = duskfox_colors.purple, gui = "bold" },
+				b = { bg = duskfox_colors.bg, fg = duskfox_colors.blue, gui = "bold" },
+				c = { bg = duskfox_colors.bg, fg = duskfox_colors.fg },
+			},
+			replace = {
+				a = { bg = duskfox_colors.bg, fg = duskfox_colors.red, gui = "bold" },
+				b = { bg = duskfox_colors.bg, fg = duskfox_colors.blue, gui = "bold" },
+				c = { bg = duskfox_colors.bg, fg = duskfox_colors.fg },
+			},
+			inactive = {
+				a = { bg = duskfox_colors.bg, fg = duskfox_colors.inactive },
+				b = { bg = duskfox_colors.bg, fg = duskfox_colors.inactive },
+				c = { bg = duskfox_colors.bg, fg = duskfox_colors.inactive },
+			},
+		}
+
+		local sora_tmux_theme = {
+			normal = {
+				a = { bg = sora_colors.bg, fg = sora_colors.green, gui = "bold" },
+				b = { bg = sora_colors.bg, fg = sora_colors.blue, gui = "bold" },
+				c = { bg = sora_colors.bg, fg = sora_colors.fg },
+			},
+			insert = {
+				a = { bg = sora_colors.bg, fg = sora_colors.blue, gui = "bold" },
+				b = { bg = sora_colors.bg, fg = sora_colors.blue, gui = "bold" },
+				c = { bg = sora_colors.bg, fg = sora_colors.fg },
+			},
+			visual = {
+				a = { bg = sora_colors.bg, fg = sora_colors.purple, gui = "bold" },
+				b = { bg = sora_colors.bg, fg = sora_colors.blue, gui = "bold" },
+				c = { bg = sora_colors.bg, fg = sora_colors.fg },
+			},
+			replace = {
+				a = { bg = sora_colors.bg, fg = sora_colors.red, gui = "bold" },
+				b = { bg = sora_colors.bg, fg = sora_colors.blue, gui = "bold" },
+				c = { bg = sora_colors.bg, fg = sora_colors.fg },
+			},
+			inactive = {
+				a = { bg = sora_colors.bg, fg = sora_colors.inactive },
+				b = { bg = sora_colors.bg, fg = sora_colors.inactive },
+				c = { bg = sora_colors.bg, fg = sora_colors.inactive },
+			},
+		}
+
 		-- 3. Set Active Theme here for easy switching
-		local active_colors = mellifluous_colors
-		local active_theme = mellifluous_tmux_theme
+		local active_colors = sora_colors
+		local active_theme = sora_tmux_theme
 
 		vim.api.nvim_set_hl(0, "StatusLine", { bg = "NONE" })
 		vim.api.nvim_set_hl(0, "StatusLineNC", { bg = "NONE" })

@@ -4,14 +4,20 @@ return {
 	cmd = { "ConformInfo" },
 	opts = {
 		formatters_by_ft = {
-			-- ruff_fix handles things like unused imports (linting rules)
-			-- ruff_format perfectly replaces black for code styling
-			-- ruff_organize_imports perfectly replaces isort
+			lua = { "stylua" },
 			python = { "ruff_fix", "ruff_organize_imports", "ruff_format" },
-			html = { "prettierd" },
-			typescript = { "prettierd" },
-			javascript = { "prettierd" },
-			css = { "prettierd" },
+			javascript = { "prettierd", "prettier", stop_after_first = true },
+			javascriptreact = { "prettierd", "prettier", stop_after_first = true },
+			typescript = { "prettierd", "prettier", stop_after_first = true },
+			typescriptreact = { "prettierd", "prettier", stop_after_first = true },
+			html = { "prettierd", "prettier", stop_after_first = true },
+			css = { "prettierd", "prettier", stop_after_first = true },
+			scss = { "prettierd", "prettier", stop_after_first = true },
+			json = { "prettierd", "prettier", stop_after_first = true },
+			jsonc = { "prettierd", "prettier", stop_after_first = true },
+			yaml = { "prettierd", "prettier", stop_after_first = true },
+			markdown = { "prettierd", "prettier", stop_after_first = true },
+			java = { "google-java-format" },
 			c = { "clang-format" },
 			cpp = { "clang-format" },
 			sql = { "pgformatter" },
@@ -19,7 +25,7 @@ return {
 		},
 		format_on_save = {
 			timeout_ms = 1000, -- Ruff is so fast it won't need this, but good to have
-			lsp_fallback = true,
+			lsp_format = "fallback",
 		},
 	},
 }

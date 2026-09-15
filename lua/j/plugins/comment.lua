@@ -10,6 +10,7 @@ return {
 	-- end,
 	"nvim-mini/mini.comment",
 	version = "*",
+	keys = { { "gc", mode = { "n", "v" } }, { "gcc", mode = "n" } },
 	config = function()
 		local mini_comment = require("mini.comment")
 
