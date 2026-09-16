@@ -26,7 +26,6 @@ return {
 			"html",
 			"css",
 			"json",
-			"jsonc",
 			"yaml",
 			"toml",
 			"sql",

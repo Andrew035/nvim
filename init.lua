@@ -18,6 +18,11 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- Must be set before any colorscheme is applied.
+-- (true color: requires iterm2 or any other true color terminal)
+vim.opt.termguicolors = true
+vim.o.background = "dark" -- or "light" for light mode
+
 require("lazy").setup("j.plugins", {
 	change_detection = {
 		enabled = false,
@@ -41,7 +46,8 @@ require("lazy").setup("j.plugins", {
 	},
 })
 
-vim.o.background = "dark" -- or "light" for light mode
+-- Applies the saved colorscheme and registers :Theme / <leader>uc
+require("j.theme").setup()
 
 local opt = vim.opt
 
@@ -61,12 +67,11 @@ opt.ignorecase = true -- ignore case when searching
 opt.smartcase = true -- if you include mixed case in your search, assumes you want case-sensitive
 
 opt.cursorline = true
-opt.guicursor = ""
+-- Block cursor in every mode. Do NOT set this to "": that turns off Neovim's
+-- cursor management entirely, so the terminal cursor is never hidden during
+-- redraws and visibly jumps into the completion popup while typing.
+opt.guicursor = "a:block-blinkon0"
 
--- turn on termguicolors for tokyonight colorscheme to work
--- (have to use iterm2 or any other true color terminal)
-opt.termguicolors = true
-opt.background = "dark" -- colorschemes that can be light or dark will be made dark
 opt.signcolumn = "yes" -- show sign column so that text doesn't shift
 
 -- backspace
