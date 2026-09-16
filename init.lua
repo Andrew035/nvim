@@ -123,6 +123,9 @@ keymap.set("i", "jk", "<ESC>", { desc = "Exit insert mode with jk" })
 
 keymap.set("n", ";nh", ":nohl<CR>", { desc = "Clear search highlights" })
 
+-- theme
+keymap.set("n", ";t", ":Theme<Return>", opts)
+
 -- Save file and quit
 keymap.set("n", ";w", ":update<Return>", opts)
 keymap.set("n", ";q", ":quit<Return>", opts)
