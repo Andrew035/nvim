@@ -327,12 +327,72 @@ function M.set(name, persist)
 	return true
 end
 
+--- Telescope picker with live preview: the scheme is applied as you move
+--- through the list and put back if you dismiss it.
+---
+--- Not vim.ui.select: that one is neovim's builtin, which draws the list with
+--- |inputlist()|, and noice routes those messages to the "mini" view, so only
+--- the prompt is visible. Telescope is already a dependency, so this avoids
+--- adding telescope-ui-select just for one command.
 function M.pick()
-	vim.ui.select(M.themes, { prompt = "Colorscheme" }, function(choice)
-		if choice then
-			M.set(choice)
+	local ok, pickers = pcall(require, "telescope.pickers")
+	if not ok then
+		vim.ui.select(M.themes, { prompt = "Colorscheme" }, function(choice)
+			if choice then
+				M.set(choice)
+			end
+		end)
+		return
+	end
+
+	local finders = require("telescope.finders")
+	local conf = require("telescope.config").values
+	local actions = require("telescope.actions")
+	local action_state = require("telescope.actions.state")
+	local dropdown = require("telescope.themes").get_dropdown({ previewer = false })
+
+	local previous = M.active()
+	local restore = true
+
+	local picker = pickers.new(dropdown, {
+		prompt_title = "Colorscheme",
+		finder = finders.new_table({ results = M.themes }),
+		sorter = conf.generic_sorter({}),
+		attach_mappings = function(prompt_bufnr)
+			actions.select_default:replace(function()
+				local selection = action_state.get_selected_entry()
+				if not selection then
+					return
+				end
+				restore = false
+				actions.close(prompt_bufnr)
+				M.set(selection.value) -- persists and syncs tmux + ghostty
+			end)
+			return true
+		end,
+	})
+
+	-- Preview on every selection change, keyboard or mouse. persist = false, so
+	-- nothing is written to disk and the terminal isn't signalled while browsing.
+	local set_selection = picker.set_selection
+	picker.set_selection = function(self, row)
+		set_selection(self, row)
+		local selection = action_state.get_selected_entry()
+		if selection then
+			M.set(selection.value, false)
 		end
-	end)
+	end
+
+	-- Dismissed with <Esc>: put back what was there before.
+	local close_windows = picker.close_windows
+	picker.close_windows = function(status)
+		close_windows(status)
+		if restore and M.active() ~= previous then
+			M.set(previous, false)
+		end
+	end
+
+	picker:find()
 end
 
 function M.setup()
