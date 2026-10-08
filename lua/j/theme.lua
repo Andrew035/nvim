@@ -26,6 +26,9 @@ M.themes = {
 	"poimandres",
 	"mellifluous",
 	"sora",
+	"cendre",
+	"night-owl",
+	"vscode",
 }
 
 -- Statusline colors are derived from the active colorscheme's own highlight
@@ -44,6 +47,16 @@ M.overrides = {
 	kanagawa = { red = "#c34043" }, -- autumnRed instead of samuraiRed
 	mellifluous = { green = "#dfc184", blue = "#c7a58c", purple = "#c4b1d4", red = "#d28f98" },
 	poimandres = { green = "#5DE4C7", blue = "#89DDFF", purple = "#FCC5E9", red = "#D0679D" },
+	-- Five warm pigments and no violet among them, so Statement (cinder) and
+	-- DiagnosticError are both red-pink. Borrow potassium, the theme's own
+	-- ANSI slot 13, for visual mode.
+	cendre = { purple = "#a692cd" },
+	-- Defines neither Function nor Diagnostic*, so neovim's stock cyan and
+	-- pink leak through; LineNr is a flat #444444.
+	["night-owl"] = { green = "#addb67", blue = "#82aaff", purple = "#c792ea", red = "#ef5350", border = "#5f7e97" },
+	-- String is orange and Function yellow; use the familiar VS Code
+	-- teal/blue/magenta instead.
+	vscode = { green = "#4ec9b0", blue = "#569cd6", purple = "#c586c0", red = "#f44747" },
 }
 
 -- Cleared after every colorscheme change so transparency does not depend on
@@ -80,6 +93,10 @@ M.transparent_groups = {
 	"GitSignsAdd",
 	"GitSignsChange",
 	"GitSignsDelete",
+	"GitSignsTopdelete",
+	"GitSignsChangedelete",
+	"GitSignsUntracked",
+	"GitSignsCurrentLineBlame",
 	"DiagnosticVirtualTextError",
 	"DiagnosticVirtualTextWarn",
 	"DiagnosticVirtualTextInfo",
@@ -212,6 +229,9 @@ M.ghostty = {
 	poimandres = "Poimandres",
 	mellifluous = "Mellifluous",
 	sora = "sora",
+	cendre = "cendre",
+	["night-owl"] = "Night Owl",
+	vscode = "Dark Modern",
 }
 
 local tmux_conf = vim.fn.expand("~/.tmux/current-theme.conf")
@@ -298,11 +318,28 @@ end
 ---------------------------------------------------------------------------
 
 local function clear_backgrounds()
+	-- Some schemes (night-owl) paint their editor background onto stray groups
+	-- like EndOfBuffer, Folded or shComment. Anything matching Normal's bg is
+	-- meant to look like the editor, so it goes transparent too.
+	local editor_bg = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).bg
+
+	local function clear(group, hl)
+		hl.bg, hl.ctermbg = nil, nil
+		pcall(vim.api.nvim_set_hl, 0, group, hl)
+	end
+
 	for _, group in ipairs(M.transparent_groups) do
 		local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
 		if ok and hl and next(hl) ~= nil and hl.bg ~= nil then
-			hl.bg, hl.ctermbg = nil, nil
-			pcall(vim.api.nvim_set_hl, 0, group, hl)
+			clear(group, hl)
+		end
+	end
+
+	if editor_bg then
+		for group, hl in pairs(vim.api.nvim_get_hl(0, {})) do
+			if not hl.link and hl.bg == editor_bg then
+				clear(group, hl)
+			end
 		end
 	end
 end

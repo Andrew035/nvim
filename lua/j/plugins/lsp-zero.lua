@@ -13,8 +13,26 @@ return {
 	{
 		"williamboman/mason.nvim",
 		event = "VeryLazy",
+		init = function()
+			-- mason only puts its bin/ on PATH once it loads, which is after the
+			-- first buffer is read; nvim-lint runs on BufReadPost and would
+			-- otherwise find no sqlfluff when nvim is opened on a file.
+			vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
+		end,
 		config = function()
-			require("mason").setup()
+			require("mason").setup({ PATH = "skip" })
+
+			-- Formatters/linters that mason-lspconfig doesn't know about.
+			local tools = { "pgformatter", "sqlfluff" }
+			local registry = require("mason-registry")
+			registry.refresh(function()
+				for _, name in ipairs(tools) do
+					local ok, pkg = pcall(registry.get_package, name)
+					if ok and not pkg:is_installed() then
+						pkg:install()
+					end
+				end
+			end)
 		end,
 	},
 
@@ -26,6 +44,7 @@ return {
 			"typescript",
 			"typescriptreact",
 			"html",
+			"astro",
 		},
 		config = function()
 			require("nvim-ts-autotag").setup()
@@ -66,6 +85,9 @@ return {
 			})
 
 			cmp.setup({
+				experimental = {
+					ghost_text = false,
+				},
 				formatting = lsp_zero.cmp_format({ details = true }),
 
 				preselect = cmp.PreselectMode.None,
@@ -150,10 +172,48 @@ return {
 				end,
 			})
 
+			-- Severity icons live in the virtual text rather than the sign
+			-- column: gitsigns owns the one gutter cell we reserve (see
+			-- gitsigns.lua), so diagnostics render entirely at end-of-line.
+			local diagnostic_icons = {
+				[vim.diagnostic.severity.ERROR] = "●",
+				[vim.diagnostic.severity.WARN] = "▲",
+				[vim.diagnostic.severity.INFO] = "■",
+				[vim.diagnostic.severity.HINT] = "◆",
+			}
+
 			vim.diagnostic.config({
 				signs = false,
-				virtual_text = true,
 				severity_sort = true,
+				underline = true,
+				-- The one real perf lever on this table. False means the stream of
+				-- diagnostics a server emits while you type never forces a redraw
+				-- mid-keystroke; they settle once you leave insert mode.
+				update_in_insert = false,
+				virtual_text = {
+					spacing = 2,
+					-- Name the server only when several are attached and disagree;
+					-- otherwise "(lua_ls)" on every line is pure noise.
+					source = "if_many",
+					prefix = function(diagnostic)
+						return diagnostic_icons[diagnostic.severity] or "●"
+					end,
+				},
+				float = {
+					border = "rounded",
+					source = "if_many",
+					header = "",
+					prefix = "",
+				},
+				-- ]d, [d and <C-w>d are neovim 0.11+ defaults; this only makes the
+				-- jumps open the float, so long messages are readable in full.
+				-- on_jump, not the older `jump.float = true`: that spelling is
+				-- deprecated as of 0.12 and goes away in 0.14.
+				jump = {
+					on_jump = function(_, bufnr)
+						vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+					end,
+				},
 			})
 
 			-- (Optional) Configure lua language server for neovim
@@ -212,6 +272,20 @@ return {
 				},
 			})
 
+			-- Upstream sets workspace_required, so the server never attaches
+			-- unless a postgres-language-server.jsonc exists. Without that file
+			-- it still gives syntax errors and keyword completion; add one (with
+			-- a db connection) to a project for schema-aware completion and
+			-- type checking. Formatting is left to pg_format via conform.
+			vim.lsp.config("postgres_lsp", {
+				root_markers = { "postgres-language-server.jsonc", ".git" },
+				workspace_required = false,
+				on_attach = function(client)
+					client.server_capabilities.documentFormattingProvider = false
+					client.server_capabilities.documentRangeFormattingProvider = false
+				end,
+			})
+
 			vim.lsp.config("ruff", {
 				on_attach = function(client)
 					client.server_capabilities.hoverProvider = false
@@ -229,10 +303,12 @@ return {
 					"cssls",
 					"jsonls",
 					"emmet_language_server",
+					"astro",
 					"tailwindcss",
 					"pyright",
 					"ruff",
 					"clangd",
+					"postgres_lsp",
 				},
 				-- jdtls must NOT be auto-started;
 				automatic_enable = { exclude = { "jdtls" } },

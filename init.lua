@@ -21,6 +21,7 @@ vim.opt.rtp:prepend(lazypath)
 -- Must be set before any colorscheme is applied.
 -- (true color: requires iterm2 or any other true color terminal)
 vim.opt.termguicolors = true
+vim.opt.cmdheight = 1
 vim.o.background = "dark" -- or "light" for light mode
 
 require("lazy").setup("j.plugins", {
@@ -106,7 +107,7 @@ vim.api.nvim_create_autocmd("FileType", {
 	callback = function()
 		vim.opt_local.wrap = true
 		vim.opt_local.linebreak = true
-		vim.opt_local.text_width = 80
+		vim.opt_local.textwidth = 80
 	end,
 })
 

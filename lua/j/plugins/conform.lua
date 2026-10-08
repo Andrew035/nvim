@@ -11,6 +11,10 @@ return {
 			typescript = { "prettierd", "prettier", stop_after_first = true },
 			typescriptreact = { "prettierd", "prettier", stop_after_first = true },
 			html = { "prettierd", "prettier", stop_after_first = true },
+			-- prettier only knows the .astro parser via prettier-plugin-astro, so
+			-- the project needs that devDependency; without it prettierd errors
+			-- out rather than handing the buffer to astro-ls.
+			astro = { "prettierd", "prettier", stop_after_first = true },
 			css = { "prettierd", "prettier", stop_after_first = true },
 			scss = { "prettierd", "prettier", stop_after_first = true },
 			json = { "prettierd", "prettier", stop_after_first = true },
@@ -20,7 +24,8 @@ return {
 			java = { "google-java-format" },
 			c = { "clang-format" },
 			cpp = { "clang-format" },
-			sql = { "pgformatter" },
+			-- conform's name for it; "pgformatter" is only the mason package name
+			sql = { "pg_format" },
 			asm = { "asmfmt" },
 		},
 		format_on_save = {

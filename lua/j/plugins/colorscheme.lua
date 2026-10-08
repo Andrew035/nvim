@@ -117,10 +117,37 @@ return {
 		end,
 	},
 	{
+		"Aejkatappaja/cendre",
+		lazy = true,
+		config = function()
+			require("cendre").setup({
+				background = "hard", -- "hard" | "medium" | "soft"
+				transparent = true,
+				italic_comments = true,
+			})
+		end,
+	},
+	{
+		-- Plain vimscript scheme (no setup); theme.lua clears its backgrounds.
+		"haishanh/night-owl.vim",
+		lazy = true,
+	},
+	{
 		"Aejkatappaja/sora",
 		lazy = true,
 		config = function()
 			require("sora").setup({ transparent = true })
+		end,
+	},
+	{
+		"Mofiqul/vscode.nvim",
+		lazy = true,
+		config = function()
+			require("vscode").setup({
+				style = "dark",
+				transparent = true,
+				italic_comments = true,
+			})
 		end,
 	},
 }

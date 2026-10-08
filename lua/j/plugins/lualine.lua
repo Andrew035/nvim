@@ -12,6 +12,16 @@ return {
 			end
 		end
 
+		-- Hunk counts straight out of gitsigns' buffer variable. Without a
+		-- `source`, lualine's diff component spawns `git diff` to recount on
+		-- refresh; with it the numbers are already in memory and cost nothing.
+		local function diff_source()
+			local gs = vim.b.gitsigns_status_dict
+			if gs then
+				return { added = gs.added, modified = gs.changed, removed = gs.removed }
+			end
+		end
+
 		require("lualine").setup({
 			options = {
 				-- A function, not a table: lualine re-runs setup() on ColorScheme
@@ -46,6 +56,7 @@ return {
 					-- scheme's GitSigns*/Diff* groups, so it tracks the theme for free.
 					{
 						"diff",
+						source = diff_source,
 						symbols = { added = "✚ ", modified = "● ", removed = "✖ " },
 					},
 				},
