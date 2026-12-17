@@ -22,7 +22,7 @@ vim.opt.rtp:prepend(lazypath)
 -- (true color: requires iterm2 or any other true color terminal)
 vim.opt.termguicolors = true
 vim.opt.cmdheight = 1
-vim.o.background = "dark" -- or "light" for light mode
+-- 'background' is set per scheme by lua/j/theme.lua (light/dark).
 
 require("lazy").setup("j.plugins", {
 	change_detection = {
@@ -126,6 +126,7 @@ keymap.set("n", ";nh", ":nohl<CR>", { desc = "Clear search highlights" })
 
 -- theme
 keymap.set("n", ";t", ":Theme<Return>", opts)
+keymap.set("n", ";T", ":ThemeToggle<Return>", opts)
 
 -- Save file and quit
 keymap.set("n", ";w", ":update<Return>", opts)

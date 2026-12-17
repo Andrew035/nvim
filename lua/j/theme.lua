@@ -2,13 +2,21 @@
 --
 --   * M.themes            every scheme you can switch to (name = :colorscheme name)
 --   * :Theme [name]       switch instantly; remembered across restarts
+--   * :ThemeToggle / ;T   flip between your last dark and last light scheme
+--   * :ThemeTransparent   toggle a see-through background (any scheme); remembered
 --   * lualine reads its palette from here, so there is nothing to keep in sync
 --
 -- Adding a scheme = one line in lua/j/plugins/colorscheme.lua + one line in M.themes.
 
 local M = {}
 
-local state_file = vim.fn.stdpath("state") .. "/colorscheme.txt"
+local state_dir = vim.fn.stdpath("state")
+local state_file = state_dir .. "/colorscheme.txt"
+-- Last scheme used in each mode, so :ThemeToggle returns to it.
+local mode_file = {
+	dark = state_dir .. "/colorscheme-dark.txt",
+	light = state_dir .. "/colorscheme-light.txt",
+}
 
 M.default = "kanagawa"
 
@@ -27,9 +35,18 @@ M.themes = {
 	"mellifluous",
 	"sora",
 	"cendre",
+	"solarized-osaka",
 	"night-owl",
+	"nord",
 	"vscode",
+	"lauds",
+	"paper",
 }
+
+-- Schemes in M.themes that are light. Everything else is dark. The first of
+-- each is what :ThemeToggle falls back to before you've picked one.
+M.light = { "lauds", "paper" }
+M.default_light = "lauds"
 
 -- Statusline colors are derived from the active colorscheme's own highlight
 -- groups (see M.palette). Only list a scheme here if the derived result looks
@@ -51,66 +68,42 @@ M.overrides = {
 	-- DiagnosticError are both red-pink. Borrow potassium, the theme's own
 	-- ANSI slot 13, for visual mode.
 	cendre = { purple = "#a692cd" },
+	-- Statement is solarized green and LineNr a muddy brown; use the
+	-- classic green/blue/violet/red accents and base01 for borders.
+	["solarized-osaka"] = {
+		green = "#859900",
+		blue = "#268bd2",
+		purple = "#6c71c4",
+		red = "#dc322f",
+		border = "#586e75",
+	},
 	-- Defines neither Function nor Diagnostic*, so neovim's stock cyan and
 	-- pink leak through; LineNr is a flat #444444.
 	["night-owl"] = { green = "#addb67", blue = "#82aaff", purple = "#c792ea", red = "#ef5350", border = "#5f7e97" },
+	-- Use Aurora green/red, Frost blue, Aurora purple, and nord3 for borders.
+	nord = { green = "#a3be8c", blue = "#81a1c1", purple = "#b48ead", red = "#bf616a", border = "#4c566a" },
 	-- String is orange and Function yellow; use the familiar VS Code
 	-- teal/blue/magenta instead.
 	vscode = { green = "#4ec9b0", blue = "#569cd6", purple = "#c586c0", red = "#f44747" },
-}
-
--- Cleared after every colorscheme change so transparency does not depend on
--- each plugin shipping a `transparent` option.
-M.transparent_groups = {
-	"Normal",
-	"NormalNC",
-	"NormalFloat",
-	"FloatBorder",
-	"FloatTitle",
-	"SignColumn",
-	"FoldColumn",
-	"LineNr",
-	"CursorLineNr",
-	"StatusLine",
-	"StatusLineNC",
-	"TabLine",
-	"TabLineFill",
-	"TabLineSel",
-	"WinBar",
-	"WinBarNC",
-	"Pmenu",
-	"PmenuSbar",
-	"TelescopeNormal",
-	"TelescopeBorder",
-	"TelescopePromptNormal",
-	"TelescopePromptBorder",
-	"TelescopeResultsNormal",
-	"TelescopeResultsBorder",
-	"TelescopePreviewNormal",
-	"TelescopePreviewBorder",
-	"WhichKeyFloat",
-	"WhichKeyNormal",
-	"GitSignsAdd",
-	"GitSignsChange",
-	"GitSignsDelete",
-	"GitSignsTopdelete",
-	"GitSignsChangedelete",
-	"GitSignsUntracked",
-	"GitSignsCurrentLineBlame",
-	"DiagnosticVirtualTextError",
-	"DiagnosticVirtualTextWarn",
-	"DiagnosticVirtualTextInfo",
-	"DiagnosticVirtualTextHint",
-	"NvimTreeNormal",
-	"NvimTreeNormalNC",
+	-- Keywords are grey and Function orange; use mint/orange/purple, and
+	-- the theme's own border color rather than the dark LineNr grey.
+	lauds = { green = "#147A65", blue = "#B45A20", purple = "#7264A8", red = "#C1503F", border = "#D6D0C4" },
+	-- Nearly monochrome: Function/Statement/LineNr are all black. Use the
+	-- theme's own accents, and lgrey2 (its VertSplit) for borders.
+	paper = { green = "#216609", blue = "#1e6fcc", purple = "#5c21a5", red = "#cc3e28", border = "#bfbcaf" },
 }
 
 ---------------------------------------------------------------------------
 -- persistence
 ---------------------------------------------------------------------------
 
-function M.current()
-	local f = io.open(state_file, "r")
+--- "light" or "dark".
+function M.mode(name)
+	return vim.tbl_contains(M.light, name) and "light" or "dark"
+end
+
+local function read_theme(file, fallback)
+	local f = io.open(file, "r")
 	if f then
 		local name = vim.trim(f:read("*l") or "")
 		f:close()
@@ -118,15 +111,99 @@ function M.current()
 			return name
 		end
 	end
-	return M.default
+	return fallback
 end
 
-local function remember(name)
-	local f = io.open(state_file, "w")
+local function write_theme(file, name)
+	local f = io.open(file, "w")
 	if f then
 		f:write(name)
 		f:close()
 	end
+end
+
+function M.current()
+	return read_theme(state_file, M.default)
+end
+
+--- The scheme :ThemeToggle switches to for `mode`.
+function M.last(mode)
+	local fallback = mode == "light" and M.default_light or M.default
+	local name = read_theme(mode_file[mode], fallback)
+	-- Guard against a hand-edited file naming a scheme of the other mode.
+	return M.mode(name) == mode and name or fallback
+end
+
+local function remember(name)
+	write_theme(state_file, name)
+	write_theme(mode_file[M.mode(name)], name)
+end
+
+---------------------------------------------------------------------------
+-- transparency
+---------------------------------------------------------------------------
+
+-- Done generically, by stripping the background off these groups after every
+-- ColorScheme, rather than through each scheme's own `transparent` option:
+-- those only take effect in setup(), which lazy.nvim runs once per session.
+-- Floats and popups keep their background so they stay readable.
+local transparent_file = state_dir .. "/colorscheme-transparent.txt"
+local transparent_groups = {
+	"Normal",
+	"NormalNC",
+	"SignColumn",
+	"FoldColumn",
+	"LineNr",
+	"CursorLineNr",
+	"EndOfBuffer",
+	"StatusLine",
+	"StatusLineNC",
+	"TabLine",
+	"TabLineFill",
+	"WinSeparator",
+	"VertSplit",
+	"MsgArea",
+	"GitSignsAdd",
+	"GitSignsChange",
+	"GitSignsDelete",
+	"NvimTreeNormal",
+	"NvimTreeNormalNC",
+	"NvimTreeEndOfBuffer",
+	"NvimTreeWinSeparator",
+}
+
+function M.transparent()
+	return vim.fn.filereadable(transparent_file) == 1
+end
+
+local function clear_backgrounds()
+	for _, group in ipairs(transparent_groups) do
+		local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
+		if ok and hl and hl.bg then
+			hl.bg = nil
+			if hl.ctermbg then
+				hl.ctermbg = nil
+			end
+			vim.api.nvim_set_hl(0, group, hl)
+		end
+	end
+end
+
+--- Turn the transparent background on or off (flips it when `on` is nil).
+function M.set_transparent(on)
+	if on == nil then
+		on = not M.transparent()
+	end
+	if on then
+		vim.fn.writefile({}, transparent_file)
+	else
+		vim.fn.delete(transparent_file)
+	end
+	-- Re-source the scheme: restores the backgrounds when turning it off, and
+	-- the ColorScheme autocmd strips them again when turning it on.
+	M.set(M.active(), false)
+	M.sync_ghostty_transparency(on)
+	vim.notify("transparent background " .. (on and "on" or "off"))
 end
 
 ---------------------------------------------------------------------------
@@ -230,8 +307,12 @@ M.ghostty = {
 	mellifluous = "Mellifluous",
 	sora = "sora",
 	cendre = "cendre",
+	["solarized-osaka"] = "solarized-osaka",
 	["night-owl"] = "Night Owl",
+	nord = "Nord",
 	vscode = "Dark Modern",
+	lauds = "lauds",
+	paper = "paper",
 }
 
 local tmux_conf = vim.fn.expand("~/.tmux/current-theme.conf")
@@ -256,10 +337,10 @@ function M.tmux_theme()
 		"",
 		'set -g window-status-format "#[fg='
 			.. c.inactive
-			.. ',bg=default]#{window_index}:#{window_name}#{window_flags} "',
+			.. ',bg=default][#{window_index}]#{window_name}#{window_flags} "',
 		'set -g window-status-current-format "#[fg='
 			.. c.blue
-			.. ',bg=default,bold]#{window_index}:#{window_name}#{window_flags} "',
+			.. ',bg=default,bold][#{window_index}]#{window_name}#{window_flags} "',
 		'set -g window-status-last-style "fg=' .. c.fg .. ',bg=default"',
 		'set -g window-status-activity-style "fg=' .. c.red .. ',bg=default"',
 		"",
@@ -282,29 +363,50 @@ local function sync_tmux()
 	end
 end
 
-local function sync_ghostty(name)
-	local want = M.ghostty[name]
-	if not want or vim.fn.filereadable(ghostty_conf) == 0 then
+--- Rewrite `key = value` lines in the ghostty config and tell it to reload.
+local function ghostty_set(settings)
+	if vim.fn.filereadable(ghostty_conf) == 0 then
 		return
 	end
 
 	local lines = vim.fn.readfile(ghostty_conf)
-	local replaced = false
-	for i, line in ipairs(lines) do
-		-- only the active (uncommented) theme line
-		if line:match("^%s*theme%s*=") then
-			lines[i] = "theme = " .. want
-			replaced = true
-			break
+	for key, value in pairs(settings) do
+		local replaced = false
+		local pattern = "^%s*" .. vim.pesc(key) .. "%s*="
+		for i, line in ipairs(lines) do
+			-- only the active (uncommented) line
+			if line:match(pattern) then
+				lines[i] = key .. " = " .. value
+				replaced = true
+				break
+			end
 		end
-	end
-	if not replaced then
-		table.insert(lines, "theme = " .. want)
+		if not replaced then
+			table.insert(lines, key .. " = " .. value)
+		end
 	end
 	vim.fn.writefile(lines, ghostty_conf)
 
 	-- Ghostty reloads its config on SIGUSR2 and re-colors open windows.
 	vim.system({ "pkill", "-USR2", "-x", "ghostty" })
+end
+
+local function sync_ghostty(name)
+	local want = M.ghostty[name]
+	if want then
+		ghostty_set({ theme = want })
+	end
+end
+
+-- Ghostty's side of :ThemeTransparent. neovim and tmux only stop painting a
+-- background; this is what actually makes the window see-through.
+-- On macOS ghostty only picks up a change *from* opacity 1 after a full
+-- restart (the window is created opaque); changes after that reload live.
+M.ghostty_transparent = { ["background-opacity"] = "0.85", ["background-blur"] = "20" }
+M.ghostty_opaque = { ["background-opacity"] = "1", ["background-blur"] = "false" }
+
+function M.sync_ghostty_transparency(on)
+	ghostty_set(on and M.ghostty_transparent or M.ghostty_opaque)
 end
 
 --- Push the active colorscheme out to tmux and ghostty.
@@ -317,39 +419,16 @@ end
 -- applying / switching
 ---------------------------------------------------------------------------
 
-local function clear_backgrounds()
-	-- Some schemes (night-owl) paint their editor background onto stray groups
-	-- like EndOfBuffer, Folded or shComment. Anything matching Normal's bg is
-	-- meant to look like the editor, so it goes transparent too.
-	local editor_bg = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).bg
-
-	local function clear(group, hl)
-		hl.bg, hl.ctermbg = nil, nil
-		pcall(vim.api.nvim_set_hl, 0, group, hl)
-	end
-
-	for _, group in ipairs(M.transparent_groups) do
-		local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
-		if ok and hl and next(hl) ~= nil and hl.bg ~= nil then
-			clear(group, hl)
-		end
-	end
-
-	if editor_bg then
-		for group, hl in pairs(vim.api.nvim_get_hl(0, {})) do
-			if not hl.link and hl.bg == editor_bg then
-				clear(group, hl)
-			end
-		end
-	end
-end
-
 --- Switch colorscheme. `persist` defaults to true.
 function M.set(name, persist)
 	if not vim.tbl_contains(M.themes, name) then
 		vim.notify("unknown theme: " .. tostring(name), vim.log.levels.WARN)
 		return false
 	end
+	-- Most schemes pick their variant from 'background', so it has to be set
+	-- first: otherwise leaving lauds (which sets it to light) would land on
+	-- gruvbox light, rose-pine dawn, and so on.
+	vim.o.background = M.mode(name)
 	local ok, err = pcall(vim.cmd.colorscheme, name)
 	if not ok then
 		vim.notify("theme '" .. name .. "' failed: " .. tostring(err), vim.log.levels.ERROR)
@@ -362,6 +441,12 @@ function M.set(name, persist)
 		M.sync_terminal(name)
 	end
 	return true
+end
+
+--- Flip between the last dark and the last light scheme.
+function M.toggle()
+	local other = M.mode(M.active()) == "light" and "dark" or "light"
+	return M.set(M.last(other))
 end
 
 --- Telescope picker with live preview: the scheme is applied as you move
@@ -393,7 +478,13 @@ function M.pick()
 
 	local picker = pickers.new(dropdown, {
 		prompt_title = "Colorscheme",
-		finder = finders.new_table({ results = M.themes }),
+		finder = finders.new_table({
+			results = M.themes,
+			entry_maker = function(name)
+				local display = M.mode(name) == "light" and name .. "  (light)" or name
+				return { value = name, display = display, ordinal = display }
+			end,
+		}),
 		sorter = conf.generic_sorter({}),
 		attach_mappings = function(prompt_bufnr)
 			actions.select_default:replace(function()
@@ -437,12 +528,20 @@ function M.setup()
 		group = vim.api.nvim_create_augroup("j_theme", { clear = true }),
 		callback = function()
 			cache = nil
-			clear_backgrounds()
+			if M.transparent() then
+				clear_backgrounds()
+			end
 		end,
 	})
 
 	if not M.set(M.current(), false) then
 		M.set(M.default, false)
+	end
+	-- Seed the per-mode memory from the scheme you were already on, so the
+	-- first toggle back lands there rather than on the default.
+	local mode = M.mode(M.active())
+	if vim.fn.filereadable(mode_file[mode]) == 0 then
+		write_theme(mode_file[mode], M.active())
 	end
 
 	vim.api.nvim_create_user_command("Theme", function(opts)
@@ -461,11 +560,23 @@ function M.setup()
 		desc = "Switch colorscheme (remembered across restarts)",
 	})
 
+	vim.api.nvim_create_user_command("ThemeToggle", M.toggle, {
+		desc = "Switch between your last dark and last light colorscheme",
+	})
+
+	vim.api.nvim_create_user_command("ThemeTransparent", function()
+		M.set_transparent()
+	end, { desc = "Toggle a transparent background (remembered across restarts)" })
+
 	vim.api.nvim_create_user_command("ThemeSync", function()
 		M.sync_terminal()
 	end, { desc = "Re-push the active colorscheme to tmux and ghostty" })
 
 	vim.keymap.set("n", "<leader>uc", M.pick, { desc = "Pick colorscheme" })
+	vim.keymap.set("n", "<leader>ut", M.toggle, { desc = "Toggle dark/light colorscheme" })
+	vim.keymap.set("n", "<leader>ub", function()
+		M.set_transparent()
+	end, { desc = "Toggle transparent background" })
 end
 
 return M

@@ -42,6 +42,15 @@ return {
 		-- require("ibl").setup({ scope = { highlight = highlight } })
 		require("ibl").setup()
 
+		-- No guide in column 0. ibl draws `▎` (a left one-quarter block) there on
+		-- every indented line, and the terminal repaints that glyph in the
+		-- cursor-text color when the block cursor sits on it -- so the cursor
+		-- next to the line numbers looked a quarter narrower than one cell over.
+		-- Column 0 is the gutter edge anyway, so that guide carried no info.
+		local hooks = require("ibl.hooks")
+		hooks.register(hooks.type.WHITESPACE, hooks.builtin.hide_first_space_indent_level)
+		hooks.register(hooks.type.WHITESPACE, hooks.builtin.hide_first_tab_indent_level)
+
 		-- hooks.register(hooks.type.SCOPE_HIGHLIGHT, hooks.builtin.scope_highlight_from_extmark)
 	end,
 }

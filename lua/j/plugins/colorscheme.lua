@@ -15,7 +15,7 @@ return {
 				commentStyle = { italic = true },
 				keywordStyle = { italic = true },
 				statementStyle = { bold = true },
-				transparent = true,
+				transparent = false,
 				terminalColors = true,
 				colors = { theme = { all = { ui = { bg_gutter = "none" } } } },
 				theme = "wave",
@@ -29,8 +29,7 @@ return {
 		config = function()
 			require("tokyonight").setup({
 				style = "night",
-				transparent = true,
-				styles = { sidebars = "transparent", floats = "transparent" },
+				transparent = false,
 			})
 		end,
 	},
@@ -39,7 +38,7 @@ return {
 		lazy = true,
 		config = function()
 			require("catppuccin").setup({
-				transparent_background = true,
+				transparent_background = false,
 				integrations = { treesitter = true, treesitter_context = true },
 			})
 		end,
@@ -57,7 +56,7 @@ return {
 		config = function()
 			require("everforest").setup({
 				background = "medium",
-				transparent_background_level = 2,
+				transparent_background_level = 0,
 				italics = true,
 				sign_column_background = "none",
 				ui_contrast = "low",
@@ -71,7 +70,7 @@ return {
 		"ellisonleao/gruvbox.nvim",
 		lazy = true,
 		config = function()
-			require("gruvbox").setup({ bold = false, transparent_mode = true })
+			require("gruvbox").setup({ bold = false, transparent_mode = false })
 		end,
 	},
 	{
@@ -81,7 +80,7 @@ return {
 			vim.g.gruvbox_material_enable_italic = true
 			vim.g.gruvbox_material_background = "hard"
 			vim.g.gruvbox_material_better_performance = 1
-			vim.g.gruvbox_material_transparent_background = 1
+			vim.g.gruvbox_material_transparent_background = 0
 		end,
 	},
 	{
@@ -89,7 +88,7 @@ return {
 		lazy = true,
 		config = function()
 			require("onedarkpro").setup({
-				options = { transparency = true, lualine_transparency = true },
+				options = { transparency = false, lualine_transparency = false },
 			})
 		end,
 	},
@@ -98,7 +97,7 @@ return {
 		lazy = true,
 		config = function()
 			require("nightfox").setup({
-				options = { transparent = true, styles = { comments = "italic" } },
+				options = { transparent = false, styles = { comments = "italic" } },
 			})
 		end,
 	},
@@ -106,7 +105,7 @@ return {
 		"olivercederborg/poimandres.nvim",
 		lazy = true,
 		config = function()
-			require("poimandres").setup({ disable_background = true })
+			require("poimandres").setup({ disable_background = false })
 		end,
 	},
 	{
@@ -122,21 +121,37 @@ return {
 		config = function()
 			require("cendre").setup({
 				background = "hard", -- "hard" | "medium" | "soft"
-				transparent = true,
+				transparent = false,
 				italic_comments = true,
 			})
 		end,
 	},
 	{
-		-- Plain vimscript scheme (no setup); theme.lua clears its backgrounds.
+		"craftzdog/solarized-osaka.nvim",
+		lazy = true,
+		config = function()
+			require("solarized-osaka").setup({
+				transparent = false,
+				styles = { comments = { italic = true }, keywords = { italic = true } },
+			})
+		end,
+	},
+	{
+		-- Plain vimscript scheme (no setup).
 		"haishanh/night-owl.vim",
+		lazy = true,
+	},
+	{
+		-- Plain vimscript scheme (no setup).
+		"nordtheme/vim",
+		name = "nord",
 		lazy = true,
 	},
 	{
 		"Aejkatappaja/sora",
 		lazy = true,
 		config = function()
-			require("sora").setup({ transparent = true })
+			require("sora").setup({ transparent = false })
 		end,
 	},
 	{
@@ -145,9 +160,22 @@ return {
 		config = function()
 			require("vscode").setup({
 				style = "dark",
-				transparent = true,
+				transparent = false,
 				italic_comments = true,
 			})
 		end,
+	},
+	{
+		-- Light-only. Sets `background = "light"` itself when sourced.
+		"ntk148v/lauds",
+		lazy = true,
+		config = function()
+			require("lauds").setup({ transparent = false })
+		end,
+	},
+	{
+		-- Light-only, plain vimscript scheme (no setup). Sets `background = "light"`.
+		"yorickpeterse/vim-paper",
+		lazy = true,
 	},
 }

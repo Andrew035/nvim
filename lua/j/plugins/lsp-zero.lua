@@ -50,7 +50,7 @@ return {
 			require("nvim-ts-autotag").setup()
 		end,
 	},
-	{ "mfussenegger/nvim-jdtls", ft = "java" },
+	{ "mfussenegger/nvim-jdtls", ft = "java", dependencies = { "mfussenegger/nvim-dap" } },
 
 	-- Autocompletion
 	{
