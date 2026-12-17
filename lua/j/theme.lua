@@ -20,7 +20,8 @@ local mode_file = {
 
 M.default = "kanagawa"
 
--- Order here is the order in the picker.
+-- Order here is the picker order for schemes you have never chosen; ones you
+-- have chosen are listed first, most recent at the top (see M.ordered).
 M.themes = {
 	"kanagawa",
 	"tokyonight",
@@ -134,9 +135,44 @@ function M.last(mode)
 	return M.mode(name) == mode and name or fallback
 end
 
+-- Every scheme you've switched to, most recent first, so the picker can list
+-- your favourites at the top.
+local recent_file = state_dir .. "/colorscheme-recent.txt"
+
+local function read_recent()
+	if vim.fn.filereadable(recent_file) == 0 then
+		return {}
+	end
+	local seen, list = {}, {}
+	for _, line in ipairs(vim.fn.readfile(recent_file)) do
+		local name = vim.trim(line)
+		if vim.tbl_contains(M.themes, name) and not seen[name] then
+			seen[name] = true
+			table.insert(list, name)
+		end
+	end
+	return list
+end
+
+--- M.themes reordered: most recently chosen first, the rest in M.themes order.
+function M.ordered()
+	local list = read_recent()
+	for _, name in ipairs(M.themes) do
+		if not vim.tbl_contains(list, name) then
+			table.insert(list, name)
+		end
+	end
+	return list
+end
+
 local function remember(name)
 	write_theme(state_file, name)
 	write_theme(mode_file[M.mode(name)], name)
+	local recent = vim.tbl_filter(function(t)
+		return t ~= name
+	end, read_recent())
+	table.insert(recent, 1, name)
+	vim.fn.writefile(recent, recent_file)
 end
 
 ---------------------------------------------------------------------------
@@ -459,7 +495,7 @@ end
 function M.pick()
 	local ok, pickers = pcall(require, "telescope.pickers")
 	if not ok then
-		vim.ui.select(M.themes, { prompt = "Colorscheme" }, function(choice)
+		vim.ui.select(M.ordered(), { prompt = "Colorscheme" }, function(choice)
 			if choice then
 				M.set(choice)
 			end
@@ -479,7 +515,7 @@ function M.pick()
 	local picker = pickers.new(dropdown, {
 		prompt_title = "Colorscheme",
 		finder = finders.new_table({
-			results = M.themes,
+			results = M.ordered(),
 			entry_maker = function(name)
 				local display = M.mode(name) == "light" and name .. "  (light)" or name
 				return { value = name, display = display, ordinal = display }
@@ -555,7 +591,7 @@ function M.setup()
 		complete = function(lead)
 			return vim.tbl_filter(function(t)
 				return t:find(lead, 1, true) == 1
-			end, M.themes)
+			end, M.ordered())
 		end,
 		desc = "Switch colorscheme (remembered across restarts)",
 	})
